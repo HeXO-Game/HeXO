@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { type SessionId } from '@ih3t/shared';
+import { type SessionId, type SessionUpdatedEvent } from '@ih3t/shared';
 import pino from 'pino';
 
 import { GameSimulation } from '../simulation/gameSimulation';
@@ -207,4 +207,48 @@ test(`a tournament match decided while its game record is being created does not
     await tick;
 
     assert.equal(session.state, `lobby`);
+});
+
+test(`assigning a player socket broadcasts its connected status`, async () => {
+    const manager = createSessionManager(new DelayedGameHistoryRepository());
+    const sessionId = `session-connect` as SessionId;
+    const session = createGameSession(sessionId, {
+        visibility: `private`,
+        rated: false,
+        timeControl: { mode: `unlimited` },
+        firstPlayer: `host`,
+    });
+
+    (manager as unknown as {
+        sessions: Map<string, ServerGameSession>;
+    }).sessions.set(sessionId, session);
+
+    const { participant } = await manager.joinSession(session, {
+        deviceId: `device-connect`,
+        profile: null,
+        displayName: `Guest`,
+        allowSelfJoinCasualGames: false,
+    });
+    assert.equal(session.players[0].connection.status, `disconnected`);
+
+    const updates: SessionUpdatedEvent[] = [];
+    manager.setEventHandlers({
+        sessionUpdated: (event) => { updates.push(event); },
+    });
+    manager.assignParticipantSocket(session, participant.id, `socket-connect`);
+
+    assert.equal(updates.length, 1);
+    assert.deepEqual(updates[0], {
+        sessionId,
+        session: {
+            players: [{
+                id: participant.id,
+                displayName: `Guest`,
+                profileId: null,
+                rating: { eloScore: 0, gameCount: 0 },
+                ratingAdjustment: null,
+                connection: { status: `connected` },
+            }],
+        },
+    });
 });

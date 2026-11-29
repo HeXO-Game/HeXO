@@ -1403,6 +1403,7 @@ export class SessionManager {
                 status: `connected`,
                 socketId,
             });
+            this.emitSessionUpdated(session, [`players`]);
         } else {
             participation.participant.socketId = socketId;
         }
