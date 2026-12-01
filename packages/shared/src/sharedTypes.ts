@@ -7,8 +7,8 @@ import {
 
 export const PLACE_CELL_HEX_RADIUS = 8;
 const WINNING_LINE_LENGTH = 6;
-export const DRAW_REQUEST_MIN_TURNS = 50;
-export const DRAW_REQUEST_RETRY_TURNS = 15;
+export const DRAW_REQUEST_MIN_TURNS = 0;
+export const DRAW_REQUEST_RETRY_TURNS = 7;
 
 export const zTimestamp = z.number().int();
 export const zCoordinate = z.number().int();
@@ -79,7 +79,20 @@ export type PlayerTileConfig = z.infer<typeof zPlayerTileConfig>;
 
 export function buildPlayerTileConfigMap(
     playerIds: readonly string[],
+    firstPlayerId: string | null,
 ): Record<string, PlayerTileConfig> {
+    if (firstPlayerId) {
+        return Object.fromEntries(
+        playerIds.map(playerId => [
+            playerId,
+            {
+                colorIndex: zPlayerColorIndex.parse(
+                    playerId === firstPlayerId ? 0 : 1
+                ),
+            },
+        ]),
+    );
+    }
     return Object.fromEntries(
         playerIds.map((playerId, playerIndex) => [
             playerId,
@@ -333,7 +346,7 @@ export function initializeGameState(
 ): void {
     gameState.cells = [];
     gameState.winner = null;
-    gameState.playerTiles = buildPlayerTileConfigMap(playerIds);
+    gameState.playerTiles = buildPlayerTileConfigMap(playerIds, startingPlayerId);
     gameState.turnCount = 0;
     gameState.currentTurnExpiresInMs = null;
     gameState.playerTimeRemainingMs = {};

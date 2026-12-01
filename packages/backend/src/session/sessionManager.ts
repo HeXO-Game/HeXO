@@ -557,6 +557,10 @@ export class SessionManager {
                 );
             }
 
+            if (session.gameState.cells.length <= ABORT_GAME_MAX_MOVES) {
+                throw new SessionError(`A draw can first be requested after ${ABORT_GAME_MAX_MOVES + 1} moves.`);
+            }
+
             if (
                 session.gameState.turnCount <
                 session.drawRequestAvailableAfterTurn
@@ -1922,6 +1926,7 @@ export class SessionManager {
     ): Record<string, PlayerTileConfig> {
         return buildPlayerTileConfigMap(
             session.players.map((player) => player.id),
+            session.gameOptions.firstPlayer,
         );
     }
 

@@ -1112,6 +1112,12 @@ export class TournamentService {
             participant.status = `dropped`;
             participant.removedAt = Date.now();
             participant.dropReason = `withdrew`;
+
+            tournament.updatedAt = Date.now();
+            tournament.activity.unshift(createTournamentActivity(user, `participant-withdrew`, `${user.username} withdrew from the tournament.`));
+            await this.reconcileAndSaveTournamentRecord(tournament);
+
+            // Clean up any matches created by reconciliation that still reference this player.
             if (tournament.status === `live`) {
                 await this.forfeitAllMatchesForPlayer(tournament, user.id);
             }
@@ -1246,6 +1252,14 @@ export class TournamentService {
             participant.status = `dropped`;
             participant.removedAt = Date.now();
             participant.dropReason = `disqualified`;
+
+            tournament.updatedAt = Date.now();
+            tournament.activity.unshift(createTournamentActivity(user, `participant-disqualified`, `${participant.displayName} was disqualified from the tournament.`));
+            await this.reconcileAndSaveTournamentRecord(tournament);
+
+            // After final reconcile, bracket progression may have placed the DQ'd
+            // player into new matches (e.g. losers bracket slots that were TBD).
+            // Run the forfeit cascade again to clean those up.
             if (tournament.status === `live`) {
                 await this.forfeitAllMatchesForPlayer(tournament, profileId);
             }
@@ -1374,6 +1388,7 @@ export class TournamentService {
                     ? `Forfeited ${describeTournamentMatch(match)} for both players.`
                     : `Awarded a walkover in round ${match.round}, match ${match.order}.`,
             ));
+            
             await this.reconcileAndSaveTournamentRecord(tournament);
             return tournament;
         });
@@ -2556,7 +2571,7 @@ export class TournamentService {
                 }
             }
             if (changed) {
-                await this.applyTournamentReconciliation(tournament);
+                await this.reconcileAndSaveTournamentRecord(tournament);
             }
         }
     }
