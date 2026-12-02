@@ -106,6 +106,7 @@ export class LeaderboardService {
         const profile = profiles.get(player.profileId);
         const leaderboardPlayer = {
             profileId: player.profileId,
+            discordId: profile?.discordId ?? null,
             displayName: profile?.username?.trim() ?? `Player`,
             image: profile?.image ?? null,
             elo: player.eloScore,
