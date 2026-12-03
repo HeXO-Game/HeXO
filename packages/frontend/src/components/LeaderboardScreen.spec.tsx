@@ -25,6 +25,7 @@ const signedInUser: AccountProfile = {
 const topPlayers: LeaderboardPlayer[] = [
   {
     profileId: 'player-1',
+    discordId: null,
     displayName: 'Alpha',
     image: null,
     elo: 2120,
@@ -33,6 +34,7 @@ const topPlayers: LeaderboardPlayer[] = [
   },
   {
     profileId: 'player-2',
+    discordId: null,
     displayName: 'Bravo',
     image: null,
     elo: 2055,
@@ -41,6 +43,7 @@ const topPlayers: LeaderboardPlayer[] = [
   },
   {
     profileId: 'player-3',
+    discordId: null,
     displayName: 'Charlie',
     image: null,
     elo: 1998,
@@ -49,6 +52,7 @@ const topPlayers: LeaderboardPlayer[] = [
   },
   {
     profileId: 'player-4',
+    discordId: null,
     displayName: 'Delta',
     image: null,
     elo: 1975,
@@ -57,6 +61,7 @@ const topPlayers: LeaderboardPlayer[] = [
   },
   {
     profileId: 'player-5',
+    discordId: null,
     displayName: 'Echo',
     image: null,
     elo: 1930,
@@ -73,6 +78,7 @@ function createLeaderboard(overrides?: Partial<Leaderboard>): Leaderboard {
     players: topPlayers,
     ownPlacement: {
       profileId: signedInUser.id,
+      discordId: signedInUser.discordId,
       displayName: signedInUser.username,
       image: null,
       elo: 1875,

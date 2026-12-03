@@ -497,12 +497,9 @@ export class AuthRepository implements Adapter {
             .toArray();
 
         return new Map(
-            documents.map((document) => {
-                const profile = this.mapAccountUserProfile(
-                    this.mapUserDocument(document),
-                );
-                return [profile.id, profile] as const;
-            }),
+            (await this.mapAccountUserProfiles(documents)).map((profile) =>
+                [profile.id, profile] as const,
+            ),
         );
     }
 
@@ -530,9 +527,7 @@ export class AuthRepository implements Adapter {
             .limit(Math.max(1, Math.min(limit, 20)))
             .toArray();
 
-        return documents.map((document) =>
-            this.mapAccountUserProfile(this.mapUserDocument(document)),
-        );
+        return this.mapAccountUserProfiles(documents);
     }
 
     async getUserProfilesByNames(
@@ -557,10 +552,7 @@ export class AuthRepository implements Adapter {
             .toArray();
 
         const result = new Map<string, AccountUserProfile>();
-        for (const doc of documents) {
-            const profile = this.mapAccountUserProfile(
-                this.mapUserDocument(doc),
-            );
+        for (const profile of await this.mapAccountUserProfiles(documents)) {
             result.set(profile.username.toLowerCase(), profile);
         }
         return result;
@@ -844,13 +836,42 @@ export class AuthRepository implements Adapter {
         };
     }
 
-    private mapAccountUserProfile(
+    private async mapAccountUserProfiles(
+        documents: AuthUserDocument[],
+    ): Promise<AccountUserProfile[]> {
+        if (documents.length === 0) {
+            return [];
+        }
+        const accounts = await this.getAccountsCollection();
+        const discordAccounts = await accounts.find({
+            provider: `discord`,
+            userId: { $in: documents.map((document) => document._id) },
+        }).toArray();
+        const discordIds = new Map(discordAccounts.map((account) =>
+            [account.userId.toHexString(), account.providerAccountId],
+        ));
+        return Promise.all(documents.map((document) => this.mapAccountUserProfile(
+            this.mapUserDocument(document),
+            discordIds.get(document._id.toHexString()) ?? null,
+        )));
+    }
+
+    private async mapAccountUserProfile(
         user: AdapterUser & {
             role?: UserRole;
             registeredAt?: number;
             lastActiveAt?: number;
         },
-    ): AccountUserProfile {
+        discordId?: string | null,
+    ): Promise<AccountUserProfile> {
+        if (discordId === undefined) {
+            const objectId = this.parseObjectId(user.id);
+            const accounts = await this.getAccountsCollection();
+            const account = objectId
+                ? await accounts.findOne({ provider: `discord`, userId: objectId })
+                : null;
+            discordId = account?.providerAccountId ?? null;
+        }
         const registeredAt =
             this.normalizeTimestamp(user.registeredAt) ?? Date.now();
         const typedUser = user as AdapterUser & {
@@ -862,7 +883,7 @@ export class AuthRepository implements Adapter {
 
         return {
             id: user.id,
-            discordId: user.id,
+            discordId,
             username: user.name?.trim() ?? `Player`,
             email: user.email || null,
             image: user.image ?? null,

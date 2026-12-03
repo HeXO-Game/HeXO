@@ -889,6 +889,7 @@ export type AdminActiveGamesTimeline = z.infer<
 
 export const zLeaderboardPlayer = z.object({
     profileId: zIdentifier,
+    discordId: z.string().nullable(),
     displayName: z.string(),
     image: z.string().nullable(),
     elo: z.number().int().nonnegative(),
