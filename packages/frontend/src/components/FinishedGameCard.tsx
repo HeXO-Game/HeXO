@@ -80,11 +80,15 @@ function FinishedGameCard({
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="min-w-0 flex flex-col">
                     <div className="flex flex-wrap gap-1.5 text-[11px] text-slate-300 sm:text-xs">
-                        <span className={`rounded-full px-2.5 py-0.5 ${game.gameOptions.rated
+                        <span className={`rounded-full px-2.5 py-0.5 ${game.tournament
+                            ? `bg-violet-400/15 text-violet-200`
+                            : game.gameOptions.rated
                             ? `bg-amber-300/15 text-amber-100`
                             : `bg-slate-900/60 text-slate-200`}`}
                         >
-                            {game.gameOptions.rated ? t('rated', 'Rated') : t('unrated', 'Unrated')}
+                            {game.tournament
+                                ? game.tournament.tournamentName
+                                : game.gameOptions.rated ? t('rated', 'Rated') : t('unrated', 'Unrated')}
                         </span>
 
                         {eloChange !== null && (
