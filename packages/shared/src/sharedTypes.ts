@@ -536,6 +536,7 @@ export const zLobbyInfo = z.object({
 
     createdAt: zTimestamp,
     startedAt: zTimestamp.nullable(),
+    tournament: zSessionTournamentInfo.nullable().default(null),
 });
 export type LobbyInfo = z.infer<typeof zLobbyInfo>;
 
