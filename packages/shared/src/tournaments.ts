@@ -247,6 +247,7 @@ export type TournamentMatch = z.infer<typeof zTournamentMatch>;
 
 export const zTournamentParticipant = z.object({
     profileId: zIdentifier,
+    discordId: z.string().nullable().default(null),
     displayName: z.string(),
     image: zImage,
     registeredAt: zTimestamp,

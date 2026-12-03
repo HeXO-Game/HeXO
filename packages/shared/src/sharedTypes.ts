@@ -563,6 +563,8 @@ export const zSessionPlayer = z.object({
 
     displayName: z.string(),
     profileId: zIdentifier.nullable(),
+    discordId: z.string().nullable().default(null),
+    image: z.string().nullable().default(null),
 
     rating: zPlayerRating,
     ratingAdjustment: zPlayerRatingAdjustment.nullable().default(null),
@@ -640,6 +642,8 @@ export const zDatabaseGamePlayer = z.object({
     playerId: zIdentifier,
     displayName: z.string(),
     profileId: zIdentifier,
+    discordId: z.string().nullable().default(null),
+    image: z.string().nullable().default(null),
     elo: z.number().int().nullable().default(null),
     eloChange: z.number().int().nullable().default(null),
 });

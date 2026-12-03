@@ -184,6 +184,8 @@ export function toSessionPlayer(player: ServerSessionPlayer): SessionPlayer {
 
         displayName: player.displayName,
         profileId: player.profileId,
+        discordId: player.discordId,
+        image: player.image,
 
         rating: player.rating,
         ratingAdjustment: player.ratingAdjustment,

@@ -212,6 +212,8 @@ function mapLegacyPlayers(playerIds: string[], document: LegacyGameHistoryDocume
         playerId,
         displayName: document.playerNames?.[playerId]?.trim() ?? `Player ${playerIndex + 1}`,
         profileId: document.playerProfileIds?.[playerId] ?? playerId,
+        discordId: null,
+        image: null,
         elo: null,
         eloChange: null,
     }));

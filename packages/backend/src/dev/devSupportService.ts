@@ -247,6 +247,7 @@ export class DevSupportService {
         for (const player of availablePlayers.slice(0, addCount)) {
             tournament.participants.push({
                 profileId: player.id,
+                discordId: player.discordId,
                 displayName: player.username,
                 image: player.image,
                 registeredAt: now,
