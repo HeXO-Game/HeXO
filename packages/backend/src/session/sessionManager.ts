@@ -372,6 +372,8 @@ export class SessionManager {
                         deviceId: params.deviceId,
                         profileId,
                         displayName,
+                        discordId: params.profile?.discordId ?? null,
+                        image: params.profile?.image ?? null,
 
                         rating: playerRating,
                         ratingAdjustment: null,
@@ -850,6 +852,8 @@ export class SessionManager {
                                 timestamp: Date.now(),
                             },
                             displayName: player.displayName,
+                            discordId: player.discordId,
+                            image: player.image,
 
                             rating: player.ratingAdjusted ?? player.rating,
                             ratingAdjustment: null,
@@ -1917,6 +1921,8 @@ export class SessionManager {
             playerId: player.id,
             displayName: player.displayName || `Player ${playerIndex + 1}`,
             profileId: player.profileId ?? player.id,
+            discordId: player.discordId,
+            image: player.image,
             elo: player.rating?.eloScore ?? null,
             eloChange: null,
         }));

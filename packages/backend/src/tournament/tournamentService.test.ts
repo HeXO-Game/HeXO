@@ -21,6 +21,7 @@ import { buildSwissRoundMatches, calculateSwissStandings } from './tournamentSwi
 function createParticipant(overrides: Partial<TournamentParticipant> & Pick<TournamentParticipant, `profileId` | `displayName`>): TournamentParticipant {
     return {
         profileId: overrides.profileId,
+        discordId: overrides.discordId ?? null,
         displayName: overrides.displayName,
         image: overrides.image ?? null,
         registeredAt: overrides.registeredAt ?? 1,

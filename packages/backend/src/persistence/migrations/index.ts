@@ -11,6 +11,7 @@ import { playerColorIndicesMigration } from './010-player-color-indices';
 import { lastGamePlayedAtMigration } from './011-last-game-played-at';
 import { sandboxOriginalPositionMigration } from './012-sandbox-original-position';
 import { tournamentFinalStandingsMigration } from './013-tournament-final-standings';
+import { gamePlayerProfileSnapshotsMigration } from './014-game-player-profile-snapshots';
 import type { DatabaseMigration } from './types';
 
 export const databaseMigrations: readonly DatabaseMigration[] = [
@@ -27,4 +28,5 @@ export const databaseMigrations: readonly DatabaseMigration[] = [
     lastGamePlayedAtMigration,
     sandboxOriginalPositionMigration,
     tournamentFinalStandingsMigration,
+    gamePlayerProfileSnapshotsMigration,
 ];

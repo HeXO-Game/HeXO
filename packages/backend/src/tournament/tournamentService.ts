@@ -992,6 +992,7 @@ export class TournamentService {
             const now = Date.now();
             const nextRegistrationState = {
                 profileId: user.id,
+                discordId: user.discordId,
                 displayName: user.username,
                 image: user.image,
                 registeredAt: now,
@@ -1212,6 +1213,7 @@ export class TournamentService {
 
             tournament.participants.push({
                 profileId: profile.id,
+                discordId: profile.discordId,
                 displayName: profile.username,
                 image: profile.image,
                 registeredAt: Date.now(),
@@ -1312,6 +1314,7 @@ export class TournamentService {
 
             tournament.participants.push({
                 profileId: replacementProfile.id,
+                discordId: replacementProfile.discordId,
                 displayName: replacementProfile.username,
                 image: replacementProfile.image,
                 registeredAt: Date.now(),
