@@ -168,9 +168,9 @@ function GameOverlayFinishedPlayer({
     const eloAdjustment = currentPlayer?.ratingAdjustment
         ? isDraw ? 0 : isWin ? currentPlayer.ratingAdjustment.eloGain : currentPlayer.ratingAdjustment.eloLoss : 0;
 
-    const eloSummary = !isAborted && currentPlayer?.rating !== null && currentPlayer?.ratingAdjustment !== null ? {
-        currentElo: currentPlayer!.rating.eloScore + eloAdjustment,
-        previousElo: currentPlayer!.rating.eloScore,
+    const eloSummary = !isAborted && currentPlayer?.rating != null && currentPlayer.ratingAdjustment != null ? {
+        currentElo: currentPlayer.rating.eloScore + eloAdjustment,
+        previousElo: currentPlayer.rating.eloScore,
         eloChange: eloAdjustment,
     } : null;
     const animatedElo = useAnimatedElo(
