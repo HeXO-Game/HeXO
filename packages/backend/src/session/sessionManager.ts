@@ -99,6 +99,21 @@ export type RematchCreateResult = {
 const MAX_PLAYERS_PER_SESSION = 2;
 const MAX_SESSION_CHAT_MESSAGES = 100;
 
+function withCurrentTournamentJoinTimeout(
+    tournament: SessionTournamentInfo | null,
+): SessionTournamentInfo | null {
+    if (!tournament) {
+        return null;
+    }
+
+    return {
+        ...tournament,
+        matchJoinTimeoutInMs: tournament.matchJoinDeadlineAt !== null
+            ? Math.max(0, tournament.matchJoinDeadlineAt - Date.now())
+            : tournament.matchJoinTimeoutInMs,
+    };
+}
+
 @injectable()
 export class SessionManager {
     private eventHandlers: SessionManagerEventHandlers = {};
@@ -1864,12 +1879,7 @@ export class SessionManager {
                 displayNames: session.chatNames,
                 messages: session.chatMessages.map(cloneChatMessage),
             },
-            tournament: session.tournament ? {
-                ...session.tournament,
-                matchJoinTimeoutInMs: session.tournament.matchJoinDeadlineAt !== null
-                    ? Math.max(0, session.tournament.matchJoinDeadlineAt - Date.now())
-                    : session.tournament.matchJoinTimeoutInMs,
-            } : null,
+            tournament: withCurrentTournamentJoinTimeout(session.tournament),
         };
     }
 
@@ -1891,6 +1901,7 @@ export class SessionManager {
                 session.state === `in-game`
                     ? (session.startedAt ?? session.createdAt)
                     : null,
+            tournament: withCurrentTournamentJoinTimeout(session.tournament),
         };
     }
 

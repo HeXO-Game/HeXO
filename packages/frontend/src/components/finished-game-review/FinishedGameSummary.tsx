@@ -53,7 +53,9 @@ function FinishedGameSummary({ game, theme }: Readonly<FinishedGameSummaryProps>
                     </div>
 
                     <div className="mt-1 text-sm text-white">
-                        {game.gameOptions.rated ? t('rated', 'Rated') : t('casual', 'Casual')}
+                        {game.tournament
+                            ? game.tournament.tournamentName
+                            : game.gameOptions.rated ? t('rated', 'Rated') : t('casual', 'Casual')}
                     </div>
                 </div>
 

@@ -184,14 +184,20 @@ function LiveSessionRenderer({
                             : t('gameSession', 'Game {{sessionId}}', { sessionId: session.id })}
                     </span>
 
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${session.rated
-                        ? `bg-amber-300/15 text-amber-100`
-                        : `bg-white/8 text-slate-200`
-                        }`}
-                    >
-                        <ModeBadgeIcon rated={session.rated} />
-                        {session.rated ? `Rated` : `Unrated`}
-                    </span>
+                    {session.tournament ? (
+                        <span className="rounded-full bg-violet-400/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-200">
+                            {session.tournament.tournamentName}
+                        </span>
+                    ) : (
+                        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${session.rated
+                            ? `bg-amber-300/15 text-amber-100`
+                            : `bg-white/8 text-slate-200`
+                            }`}
+                        >
+                            <ModeBadgeIcon rated={session.rated} />
+                            {session.rated ? `Rated` : `Unrated`}
+                        </span>
+                    )}
                 </div>
 
                 <PlayerMatchup session={session} />

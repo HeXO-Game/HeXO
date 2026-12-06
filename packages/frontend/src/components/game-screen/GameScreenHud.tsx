@@ -369,6 +369,11 @@ function GameScreenHud({
                     </HudInfoBlock>
 
                     <HudInfoBlock label="Ranking">
+                        {tournament && (
+                            <div className="mb-2 w-fit rounded-full bg-violet-400/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-200">
+                                {t('tournament', 'Tournament')}
+                            </div>
+                        )}
                         {gameOptions.rated ? (
                             isSpectator ? (
                                 <React.Fragment>
