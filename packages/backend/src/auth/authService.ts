@@ -84,20 +84,60 @@ export class AuthService {
                         );
                     }
 
-                    if (account?.provider === `discord` && profile?.avatar) {
-                        const avatarUrl = getDiscordAvatarUrl(
-                            profile as DiscordProfile,
-                        );
-                        if (user.image !== avatarUrl) {
-                            user.image = avatarUrl;
+                    if (account?.provider === `discord` && user.id) {
+                        const discordProfile = profile as DiscordProfile;
+                        const profileUpdate: {
+                            id: string;
+                            name?: string;
+                            image?: string;
+                        } = {
+                            id: user.id,
+                        };
+                        let usernameChanged = false;
+                        let avatarChanged = false;
 
-                            logger.info(
-                                `Updated user ${user.id} Discord avatar.`,
-                            );
-                            void authRepository.updateUser({
-                                id: user.id!,
-                                image: user.image,
-                            });
+                        const username = typeof discordProfile.username === `string`
+                            ? discordProfile.username
+                            : ``;
+                        if (username.trim().length > 0 && user.name !== username) {
+                            user.name = username;
+                            profileUpdate.name = username;
+                            usernameChanged = true;
+                        }
+
+                        if (discordProfile.avatar) {
+                            const avatarUrl = getDiscordAvatarUrl(discordProfile);
+                            if (user.image !== avatarUrl) {
+                                user.image = avatarUrl;
+                                profileUpdate.image = avatarUrl;
+                                avatarChanged = true;
+                            }
+                        }
+
+                        if (usernameChanged || avatarChanged) {
+                            try {
+                                await authRepository.updateUser(profileUpdate);
+                                if (usernameChanged) {
+                                    logger.info(
+                                        `Updated user ${user.id} Discord username.`,
+                                    );
+                                }
+
+                                if (avatarChanged) {
+                                    logger.info(
+                                        `Updated user ${user.id} Discord avatar.`,
+                                    );
+                                }
+                            } catch (error: unknown) {
+                                logger.error(
+                                    {
+                                        err: error,
+                                        event: `auth.discord-profile-sync.failed`,
+                                        userId: user.id,
+                                    },
+                                    `Failed to sync Discord profile changes.`,
+                                );
+                            }
                         }
                     }
 
